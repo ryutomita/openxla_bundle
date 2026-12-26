@@ -55,7 +55,7 @@ jobs:
         run: |
           bazel build \
             --jobs=2 \
-            --local_ram_resources=5500 \
+            --local_resources=memory=5500 \
             //:pjrt_c_api_cpu_plugin \
             //:stablehlo_unified_capi
 
