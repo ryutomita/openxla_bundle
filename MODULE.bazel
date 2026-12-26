@@ -79,7 +79,6 @@ cc_static_library(
     visibility = ["//visibility:public"],
 )
 
-# CcInfo (ヘッダ情報) を外部へ公開するための薄い cc_library ラッパー
 cc_library(
     name = "stablehlo_unified_capi_cc",
     deps = [

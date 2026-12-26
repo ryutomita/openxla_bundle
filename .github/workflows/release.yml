@@ -3,18 +3,17 @@ name: Build and Release OpenXLA Bundle
 on:
   push:
     tags:
-      - 'v*' # v1.0.0 などのタグをプッシュしたときに自動実行
-  workflow_dispatch: # GitHubの画面から手動でテスト実行することも可能
+      - 'v*'
+  workflow_dispatch:
 
 permissions:
-  contents: write # GitHub Release の作成とアセットのアップロードに必須
+  contents: write
 
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. ディスク容量の確保（OpenXLA/LLVMのビルドには数十GB必要なため必須）
       - name: Free Disk Space
         uses: jlumbroso/free-disk-space@main
         with:
@@ -26,11 +25,9 @@ jobs:
           docker-images: true
           swap-storage: true
 
-      # 2. リポジトリのチェックアウト
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 3. ビルドに必要なパッケージと Bazelisk のインストール
       - name: Install dependencies and Bazelisk
         run: |
           sudo apt-get update
@@ -39,7 +36,6 @@ jobs:
           chmod +x bazelisk
           sudo mv bazelisk /usr/local/bin/bazel
 
-      # 4. Bazel ビルドキャッシュの設定（2回目以降のビルドを高速化）
       - name: Cache Bazel
         uses: actions/cache@v4
         with:
@@ -50,7 +46,6 @@ jobs:
           restore-keys: |
             bazel-${{ runner.os }}-
 
-      # 5. バイナリのビルド（メモリ不足対策のオプション付き）
       - name: Build PJRT and StableHLO
         run: |
           bazel build \
@@ -59,7 +54,6 @@ jobs:
             //:pjrt_c_api_cpu_plugin \
             //:stablehlo_unified_capi
 
-      # 6. openxla_bundle_src.tar.gz の作成と成果物の収集
       - name: Package source and collect artifacts
         run: |
           mkdir -p dist
@@ -70,7 +64,6 @@ jobs:
           cp -L bazel-bin/openxla_bundle_src.tar.gz dist/
 
 
-      # 7. GitHub Release の作成と3つのファイルの公開（タグプッシュ時のみ実行）
       - name: Create Release and Upload Assets
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2

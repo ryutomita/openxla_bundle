@@ -1,10 +1,8 @@
-# --- Bazel 9 / Bzlmod 基本設定 ---
 common --enable_bzlmod --noenable_workspace --experimental_repo_remote_exec
 build --experimental_cc_static_library
 build --features=-symbol_check
 build --noincompatible_disallow_empty_glob
 
-# --- コンパイラ・C++標準設定 (Debian 13 / Clang) ---
 build -c opt --cxxopt=-std=c++20 --host_cxxopt=-std=c++20
 build --repo_env=CC=clang --repo_env=CXX=clang++
 build --action_env=CC=clang --action_env=CXX=clang++
@@ -12,15 +10,12 @@ build --host_action_env=CC=clang --host_action_env=CXX=clang++
 build --action_env=PYTHON_BIN_PATH=/usr/bin/python3
 build --python_path=/usr/bin/python3
 
-# --- GetPjrtApi をデッドストリップさせない必須リンカ設定 ---
 build --linkopt=-Wl,--undefined=GetPjrtApi
 
-# --- 警告抑制 ---
 build --copt=-Wno-sign-compare
 build --copt=-Wno-error=unused-command-line-argument
 build --copt=-Wno-gnu-offsetof-extensions
 
-# --- OpenXLA / TSL 必須定義 ---
 build --define=framework_shared_object=false
 build --define=with_xla_support=true
 build --define=use_fast_cpp_protos=true
@@ -29,5 +24,4 @@ build --define=grpc_no_ares=true
 build --linkopt=-lm
 build --linkopt=-lrt
 
-# --- タグフィルタ ---
 build --build_tag_filters=-no_oss,-gpu

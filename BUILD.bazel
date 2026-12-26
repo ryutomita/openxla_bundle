@@ -3,7 +3,6 @@ load(":collect_headers.bzl", "collect_inc_package_files")
 
 package(default_visibility = ["//visibility:public"])
 
-# MLIR と StableHLO の全生成 .inc ファイルを適切な include/ 配下パスで収集
 collect_inc_package_files(
     name = "generated_inc_files",
     deps = ["@xla//:stablehlo_unified_capi_cc"],
