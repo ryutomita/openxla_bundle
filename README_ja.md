@@ -73,6 +73,7 @@ sudo mv bazelisk /usr/local/bin/bazel
 ```bash
 bazel build //:pjrt_c_api_cpu_plugin
 bazel build //:stablehlo_unified_capi
+./package_src.sh
 ```
 
 
