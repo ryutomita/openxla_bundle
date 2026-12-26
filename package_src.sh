@@ -9,7 +9,7 @@ mkdir -p "$WORK_DIR/src"
 mkdir -p "$(dirname "$OUTPUT_FILE")"
 
 # Bazelキャッシュのベースパスを取得
-BAZEL_CACHE_BASE="${HOME}/.cache/bazel/_bazel_${USER}"
+BAZEL_CACHE_BASE="${HOME}/.cache/bazel/_bazel_$(whoami)"
 
 # 1. xla の検索とコピー
 XLA_DIR=$(find "${BAZEL_CACHE_BASE}/cache/repos/v1/contents" -maxdepth 3 -type d -name "xla" 2>/dev/null | head -n 1)

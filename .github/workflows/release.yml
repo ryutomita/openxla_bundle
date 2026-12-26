@@ -35,7 +35,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y git curl clang lld python3 python3-numpy
-          curl -Lo bazelisk https://github.com
+          curl -fLo bazelisk https://github.com/bazelbuild/bazelisk/releases/download/v1.31.0/bazelisk-linux-amd64
           chmod +x bazelisk
           sudo mv bazelisk /usr/local/bin/bazel
 
@@ -55,7 +55,7 @@ jobs:
         run: |
           bazel build \
             --jobs=2 \
-            --local_ram_resources=HOST_RAM*0.8 \
+            --local_ram_resources=5500 \
             //:pjrt_c_api_cpu_plugin \
             //:stablehlo_unified_capi
 
@@ -65,6 +65,7 @@ jobs:
           mkdir -p dist
           cp -L bazel-bin/pjrt_c_api_cpu_plugin.tar.gz dist/
           cp -L bazel-bin/stablehlo_unified_capi.tar.gz dist/
+          chmod +x ./package_src.sh
           ./package_src.sh
           cp -L bazel-bin/openxla_bundle_src.tar.gz dist/
 
