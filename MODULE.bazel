@@ -1,0 +1,113 @@
+module(
+    name = "openxla_artifacts_builder",
+    version = "0.1.1",
+)
+
+bazel_dep(name = "rules_cc", version = "0.2.25")
+bazel_dep(name = "rules_pkg", version = "1.0.1")
+bazel_dep(name = "rules_ml_toolchain")
+
+archive_override(
+    module_name = "rules_ml_toolchain",
+    integrity = "sha256-GTIt4sAHu2fTqg8UaggxjqSd1NpUT8c135lUeG/yY5k=",
+    strip_prefix = "rules_ml_toolchain-aeb0bdd16a9c580d76f7a393866ba5c1252faed4",
+    urls = ["https://github.com/google-ml-infra/rules_ml_toolchain/archive/aeb0bdd16a9c580d76f7a393866ba5c1252faed4.tar.gz"],
+)
+
+single_version_override(
+    module_name = "grpc",
+    patch_strip = 1,
+    patches = [
+        "//third_party/grpc:grpc.patch",
+    ],
+    version = "1.83.2",
+)
+
+single_version_override(
+    module_name = "abseil-cpp",
+    patch_strip = 1,
+    patches = [
+        "//third_party/absl:btree.patch",
+        "//third_party/absl:endian.patch",
+        "//third_party/absl:raw_hash_set.patch",
+    ],
+    version = "20260526.0",
+)
+
+single_version_override(
+    module_name = "protobuf",
+    patch_strip = 1,
+    patches = [
+        "//third_party/protobuf:bazel9.patch",
+        "//third_party/protobuf:protobuf_arena.patch",
+        "//third_party/protobuf:fix_message_lite_incomplete_type.patch",
+        # The following patch is needed to fix package loading for `bazel query "deps(//xla/...)"`.
+        "//third_party/protobuf:fix_python_dist_package.patch",
+    ],
+    version = "33.6",
+)
+
+archive_override(
+    module_name = "googletest",
+    integrity = "sha256-bjGRwUVUaLP8NaQX+1ZcHFBxruG35/heMM9IqY032LU=",
+    patch_strip = 1,
+    patches = [
+        "//third_party/googletest:0001-Add-ASSERT_OK-EXPECT_OK-ASSERT_OK_AND_ASSIGN-macros.patch",
+        "//third_party/googletest:googletest.patch",
+    ],
+    strip_prefix = "googletest-1.18.0",
+    urls = ["https://github.com/google/googletest/archive/refs/tags/v1.18.0.tar.gz"],
+)
+
+
+bazel_dep(name = "xla")
+git_override(
+    module_name = "xla",
+    commit = "e2d8f51d8aa89e4397a0b81aed7e97c110c4129a",
+    remote = "https://github.com/openxla/xla",
+    patch_cmds = [
+        """cat << 'EOF' >> BUILD.bazel
+load("@rules_cc//cc:cc_static_library.bzl", "cc_static_library")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
+cc_static_library(
+    name = "stablehlo_unified_capi_static",
+    deps = [
+      "@stablehlo//:stablehlo_unified_capi",
+      "@llvm-project//mlir:CAPITransforms",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+# CcInfo (ヘッダ情報) を外部へ公開するための薄い cc_library ラッパー
+cc_library(
+    name = "stablehlo_unified_capi_cc",
+    deps = [
+        "@stablehlo//:stablehlo_unified_capi",
+        "@llvm-project//mlir:CAPITransforms",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "mlir_c_headers",
+    srcs = ["@llvm-project//mlir:c_headers"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "stablehlo_c_headers",
+    srcs = [
+        "@stablehlo//:stablehlo/integrations/c/InterpreterDialect.h",
+        "@stablehlo//:stablehlo/integrations/c/StablehloAttributes.h",
+        "@stablehlo//:stablehlo/integrations/c/StablehloDialect.h",
+        "@stablehlo//:stablehlo/integrations/c/StablehloDialectApi.h",
+        "@stablehlo//:stablehlo/integrations/c/StablehloPasses.h",
+        "@stablehlo//:stablehlo/integrations/c/StablehloTypes.h",
+        "@stablehlo//:stablehlo/integrations/c/StablehloUnifiedApi.h",
+    ],
+    visibility = ["//visibility:public"],
+)
+EOF""",
+    ],
+)

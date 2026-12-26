@@ -1,0 +1,69 @@
+load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
+load(":collect_headers.bzl", "collect_inc_package_files")
+
+package(default_visibility = ["//visibility:public"])
+
+# MLIR と StableHLO の全生成 .inc ファイルを適切な include/ 配下パスで収集
+collect_inc_package_files(
+    name = "generated_inc_files",
+    deps = ["@xla//:stablehlo_unified_capi_cc"],
+)
+
+pkg_tar(
+    name = "pjrt_headers",
+    srcs = ["@xla//xla/pjrt/c:pjrt_c_api.h"],
+    package_dir = "include/xla/pjrt/c",
+)
+
+pkg_tar(
+    name = "pjrt_plugins",
+    srcs = [
+        "@xla//xla/pjrt/c:pjrt_c_api_cpu_plugin.so",
+    ],
+    package_dir = "lib",
+)
+
+pkg_tar(
+    name = "pjrt_c_api_cpu_plugin",
+    extension = "tar.gz",
+    deps = [
+        ":pjrt_headers",
+        ":pjrt_plugins",
+    ],
+)
+
+
+pkg_tar(
+    name = "mlir_headers",
+    srcs = ["@xla//:mlir_c_headers"],
+    package_dir = "include",
+    strip_prefix = "/external/xla++llvm_extension+llvm-project/mlir/include",
+)
+
+pkg_tar(
+    name = "stablehlo_headers",
+    srcs = ["@xla//:stablehlo_c_headers"],
+    package_dir = "include",
+    strip_prefix = "/external/xla++third_party_ext+stablehlo",
+)
+
+pkg_tar(
+    name = "stablehlo_libs",
+    srcs = [
+        "@xla//:stablehlo_unified_capi_static",
+    ],
+    package_dir = "lib",
+)
+
+pkg_tar(
+    name = "stablehlo_unified_capi",
+    srcs = [
+        ":generated_inc_files",
+    ],
+    extension = "tar.gz",
+    deps = [
+        ":mlir_headers",
+        ":stablehlo_headers",
+        ":stablehlo_libs",
+    ],
+)
